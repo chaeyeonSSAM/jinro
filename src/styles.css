@@ -177,6 +177,7 @@ input[type=checkbox]{width:19px;height:19px;accent-color:var(--navy);flex:none}
 .mygrade{background:var(--navy);color:#fff;border:0}
 :root[data-theme=dark] .mygrade{background:#18265c}
 .mygrade .num{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.mygrade .numin{width:130px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:12px;color:#fff;padding:4px 10px;font-family:inherit}
 .mygrade .ln{display:flex;justify-content:space-between;font-size:14px;opacity:.85;padding-top:8px}
 .mygrade h3{color:#fff!important}
 .mygrade h3 svg{color:#fff!important}
