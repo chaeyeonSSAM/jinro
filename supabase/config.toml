@@ -1,0 +1,11 @@
+# supabase functions deploy 시 사용. 가입·로그인·재설정은 로그인 전에 호출하므로 JWT 검사를 끔
+[functions.signup]
+verify_jwt = false
+[functions.login]
+verify_jwt = false
+[functions.reset-password]
+verify_jwt = false
+[functions.admin-users]
+verify_jwt = true
+[functions.roster-import]
+verify_jwt = true
