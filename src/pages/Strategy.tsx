@@ -14,6 +14,8 @@ const CHIP: Record<Kind, string> = { 상향: 'j-1', 소신: 'j-2', 적정: 'j-3'
 const SUBJ: [keyof Csat, string][] = [['kor', '국어'], ['math', '수학'], ['eng', '영어'], ['inq1', '탐구1'], ['inq2', '탐구2'], ['hist', '한국사']];
 const ORDER = ['인문사회', '경영경제', '교육', '자연과학', '공학', '의약보건', '예체능', '기타'];
 const AREA: Record<string, string[] | null> = { 수도권: ['서울', '경기', '인천'], 서울: ['서울'], 전국: null };
+// 일반 학생이 지원하기 어려운 자격 제한 전형
+const SPECIAL = /특성화|농어촌|정원외|기회균형|고른기회|기초|차상위|저소득|사회배려|배려대상|장애|특수교육|재직자|북한이탈|다문화|서해|만학|보훈|유공|군인|자립|특기자|체육|실기|사이버국방|군사학|국방|평생학습|성인|섬|도서벽지|지역인재/;
 const thisYear = () => { const d = new Date(); return d.getMonth() + 1 >= 3 ? d.getFullYear() : d.getFullYear() - 1; };
 const emptyCsat = (): Csat => ({ kor: null, math: null, eng: null, inq1: null, inq2: null, hist: null });
 
@@ -98,6 +100,7 @@ export default function Strategy() {
   const [types, setTypes] = useState(new Set(['교과', '종합']));
   const [interview, setInterview] = useState('괜찮음');
   const [minOnly, setMinOnly] = useState(false);
+  const [general, setGeneral] = useState(true);
   useEffect(() => {
     supabase.from('univ_tree').select('*').then(({ data }) => {
       const m = new Map<string, string[]>();
@@ -122,7 +125,8 @@ export default function Strategy() {
     const rows = ((data ?? []) as Row[]).filter((r) => r.cut70_5 != null);
     const cands = rows.map((r) => ({ r, j: judge(my, Number(r.cut70_5)), ratio: (my - Number(r.cut70_5)) / Number(r.cut70_5), min: checkMin(r.csat_min, csat) }))
       .filter((c) => !(interview === '피하고 싶음' && c.r.interview && !/없음/.test(c.r.interview)))
-      .filter((c) => !(minOnly && c.min.state === 'no'));
+      .filter((c) => !(minOnly && c.min.state === 'no'))
+      .filter((c) => !(general && SPECIAL.test(c.r.track)));
     // 같은 판정 안에서는 최저 충족 > 최저 없음 > 요강 대기 > 미충족, 그다음 경쟁률 낮은 순
     const rank = { ok: 0, none: 1, unknown: 2, nodata: 2, no: 3 } as const;
     const alts = {} as Record<Kind, Pick[]>;
@@ -198,6 +202,7 @@ export default function Strategy() {
           <label className="f">면접</label>
           <div className="seg">{['피하고 싶음', '괜찮음'].map((v) => <button key={v} className={interview === v ? 'on' : ''} onClick={() => setInterview(v)}>{v}</button>)}</div>
           <label className="f" style={{ display: 'flex', gap: 8, alignItems: 'center' }}><input type="checkbox" checked={minOnly} onChange={(e) => setMinOnly(e.target.checked)} />수능 최저 미충족 전형은 빼기</label>
+          <label className="f" style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 4 }}><input type="checkbox" checked={general} onChange={(e) => setGeneral(e.target.checked)} />일반 전형만 (농어촌·기회균형·특성화고·지역인재 등 자격 제한 전형 빼기)</label>
         </div>
       </div>
 
