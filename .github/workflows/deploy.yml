@@ -1,5 +1,7 @@
 # main 브랜치에 올리면 GitHub Pages로 자동 배포
-# 저장소 Settings > Secrets and variables > Actions 에 VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY 등록 필요
+# Supabase 주소와 publishable 키는 브라우저에 그대로 노출되는 공개값이라 여기 적어 둠 (RLS로 보호).
+# 다른 프로젝트로 바꾸려면 저장소 Secrets에 VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY를 넣으면 그 값이 우선함.
+# service role 키는 절대 여기에 넣지 말 것
 name: Deploy to GitHub Pages
 on:
   push:
@@ -24,8 +26,8 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://adwgjjnuejlnmdmsibif.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'sb_publishable_JJcj2wVrWuhT1NISFRi23w_QdYmOZ-j' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

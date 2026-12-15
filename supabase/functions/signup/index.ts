@@ -21,7 +21,9 @@ Deno.serve(handle(async (b) => {
     if (!name) return fail('이름을 입력해 주세요.');
     const { data: dup } = await admin.from('login_aliases').select('alias').eq('alias', name).maybeSingle();
     if (dup) return fail('같은 이름의 교사가 이미 가입되어 있어요. 관리자에게 문의해 주세요.', 409);
-    const rootName = cleanName(Deno.env.get('ROOT_ADMIN_NAME') ?? '');
+    // 최초 관리자 이름: Edge Function 비밀값 ROOT_ADMIN_NAME, 없으면 DB app_settings.root_admin_name
+    const { data: rootSetting } = await admin.from('app_settings').select('value').eq('key', 'root_admin_name').maybeSingle();
+    const rootName = cleanName(Deno.env.get('ROOT_ADMIN_NAME') || rootSetting?.value || '');
     const { count: rootCount } = await admin.from('profiles').select('id', { count: 'exact', head: true }).eq('is_root_admin', true);
     const isRoot = !!rootName && name === rootName && (rootCount ?? 0) === 0;
     profile = {

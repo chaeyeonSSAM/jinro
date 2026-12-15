@@ -111,9 +111,14 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .ft p{font-size:15px;color:var(--mute)}
 .band{padding-block:clamp(28px,4vw,56px)}
 .band.sub{background:var(--sub)}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:14px;margin-top:20px}
-.step{padding:18px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
-.step .n{width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center;margin-bottom:10px}
+.band.guide{padding-block:clamp(16px,2.4vw,26px)}
+.guide-h{font-size:15px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:8px}
+.guide-h svg{color:var(--navy)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:6px 20px;margin-top:10px}
+.step{display:grid;grid-template-columns:22px 1fr;column-gap:10px;align-items:start;padding:2px 0}
+.step .n{width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center;margin-top:1px}
+.step b{font-size:14px;font-weight:700}
+.step span{grid-column:2;font-size:13px;color:var(--mute);line-height:1.45}
 
 /* auth */
 .auth{max-width:480px;margin:0 auto;padding-block:40px 60px}

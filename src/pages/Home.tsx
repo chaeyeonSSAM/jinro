@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Lock, Search, NotebookPen } from 'lucide-react';
+import { Lock, Search, NotebookPen, Info } from 'lucide-react';
 import { TABS } from '../lib/tabs';
 import { allowed, useAuth } from '../lib/auth';
 import { useGate } from '../components/Layout';
@@ -49,10 +49,10 @@ export default function Home() {
           ))}
         </div>
       </div></div>
-      {!me && <div className="band sub"><div className="wrap">
-        <h2>가입은 명렬 확인으로 바로 끝나요</h2>
+      {!me && <div className="band sub guide"><div className="wrap">
+        <p className="guide-h"><Info size={17} />가입 안내 · 명렬 확인으로 바로 끝나요</p>
         <div className="steps">{STEPS.map(([h, d], i) => (
-          <div className="step" key={h}><div className="n">{i + 1}</div><h3>{h}</h3><p className="mute small" style={{ marginTop: 6 }}>{d}</p></div>
+          <div className="step" key={h}><div className="n">{i + 1}</div><b>{h}</b><span>{d}</span></div>
         ))}</div>
       </div></div>}
     </>
@@ -78,9 +78,9 @@ function CompassArt() {
       </g>
       <circle cx="200" cy="200" r="11" fill="#fff" stroke="#1d2f6f" strokeWidth="4" />
       <g fontSize="15" fontWeight="700">
-        <rect x="250" y="40" rx="14" width="130" height="44" fill="#fff" /><circle cx="272" cy="62" r="6" fill="#d62d3a" /><text x="286" y="67" fill="#191f28">상향 2</text>
-        <rect x="10" y="300" rx="14" width="130" height="44" fill="#fff" /><circle cx="32" cy="322" r="6" fill="#1f7a55" /><text x="46" y="327" fill="#191f28">적정 3</text>
-        <rect x="262" y="320" rx="14" width="126" height="44" fill="#fff" /><circle cx="284" cy="342" r="6" fill="#1d2f6f" /><text x="298" y="347" fill="#191f28">하향 1</text>
+        <rect x="250" y="40" rx="14" width="136" height="44" fill="#fff" /><circle cx="272" cy="62" r="6" fill="#d62d3a" /><text x="286" y="67" fill="#191f28">진학지도</text>
+        <rect x="10" y="300" rx="14" width="136" height="44" fill="#fff" /><circle cx="32" cy="322" r="6" fill="#1f7a55" /><text x="46" y="327" fill="#191f28">합격예측</text>
+        <rect x="250" y="320" rx="14" width="146" height="44" fill="#fff" /><circle cx="272" cy="342" r="6" fill="#1d2f6f" /><text x="286" y="347" fill="#191f28">생기부분석</text>
       </g>
     </svg>
   );

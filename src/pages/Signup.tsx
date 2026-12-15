@@ -7,7 +7,8 @@ import { Msg, useUi } from '../lib/ui';
 import { QUESTIONS, PASSWORD_HINT, validPassword } from '../lib/questions';
 import { KINDS, Kind } from './Login';
 
-const DEPTS = ['교무기획부', '진로진학부', '교육과정부', '학생생활안전부', '교육정보부', '창의체험부', '학년부', '교과'];
+// 2026 교무실 배치도(업무분장) 기준. 학년도마다 바뀌면 여기만 고치면 됨
+const DEPTS = ['교무기획부', '교과연구부', '교육과정부', '진학지도부', '생활상담부', '안전정보부', '1학년부', '2학년부', '3학년부', '교장·교감', '보건·상담', '행정실', '기타'];
 const STEP_NAMES = ['역할', '본인 확인', '비밀번호', '확인 질문'];
 const thisYear = () => { const d = new Date(); return d.getMonth() + 1 >= 3 ? d.getFullYear() : d.getFullYear() - 1; };
 
@@ -88,7 +89,7 @@ export default function Signup() {
 
       {step === 1 && role === 'teacher' && (<>
         <label className="f" htmlFor="tName">이름</label>
-        <input className="in" id="tName" value={name} onChange={(e) => setName(e.target.value)} placeholder="예) 김채연" />
+        <input className="in" id="tName" value={name} onChange={(e) => setName(e.target.value)} placeholder="예) 김광문" />
         <label className="f" htmlFor="tDept">부서</label>
         <select className="in" id="tDept" value={dept} onChange={(e) => setDept(e.target.value)}>{DEPTS.map((d) => <option key={d}>{d}</option>)}</select>
         <label className="f">담임 여부</label>

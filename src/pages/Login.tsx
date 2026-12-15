@@ -11,7 +11,7 @@ export const KINDS: [Kind, string, typeof User][] = [['student', '학생', User]
 export function IdFields({ kind, id, setId, slot, setSlot }: { kind: Kind; id: string; setId: (v: string) => void; slot: number; setSlot: (n: number) => void }) {
   return kind === 'teacher' ? (<>
     <label className="f" htmlFor="lgId">이름</label>
-    <input className="in" id="lgId" value={id} onChange={(e) => setId(e.target.value)} placeholder="예) 김채연" autoComplete="username" />
+    <input className="in" id="lgId" value={id} onChange={(e) => setId(e.target.value)} placeholder="예) 김광문" autoComplete="username" />
   </>) : (<>
     <label className="f" htmlFor="lgId">아이디 (학년도 2자리 + 학번)</label>
     <input className="in" id="lgId" value={id} onChange={(e) => setId(e.target.value.replace(/\D/g, ''))} inputMode="numeric" maxLength={7} placeholder="예) 2621101" autoComplete="username" />
