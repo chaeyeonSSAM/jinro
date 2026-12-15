@@ -3,6 +3,8 @@ import { ChevronDown, ChevronRight, Filter, GraduationCap, Map, Search, SlidersH
 import { REGIONS } from '../lib/sample';
 import { JUDGE, judge, to5, f2 } from '../lib/grade';
 import { supabase } from '../lib/supabase';
+import { useAuth } from '../lib/auth';
+import { useGradeSummary } from '../components/GradeView';
 
 type Row = { id: string; univ: string; region: string; type: string; track: string; dept: string; major_l: string; major_m: string;
   quota: number | null; comp_rate: number | null; cut70_5: number | null; cut70_raw: number | null; extra: Record<string, string> | null; source: string };
@@ -25,6 +27,11 @@ export default function Univ() {
   const [cv, setCv] = useState('2.40');
   const [myS, setMyS] = useState(() => localStorage.getItem('gm.my5') ?? '2.00');
   const [data, setData] = useState<Row[]>([]); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
+  const { me } = useAuth();
+  const summary = useGradeSummary(me?.student_id);
+  const [manual, setManual] = useState(false);
+  useEffect(() => { if (!manual && summary?.avg_core != null) setMyS(Number(summary.avg_core).toFixed(2)); }, [summary, manual]);
+  const fromGrades = !manual && summary?.avg_core != null;
   const my = Math.min(5, Math.max(1, parseFloat(myS) || 3));
   useEffect(() => { localStorage.setItem('gm.my5', myS); }, [myS]);
   useEffect(() => { const t = setTimeout(() => setQq(q.trim()), 350); return () => clearTimeout(t); }, [q]);
@@ -71,10 +78,13 @@ export default function Univ() {
           <div className="card mygrade">
             <h3><User size={20} />내 내신 (5등급제)</h3>
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10 }}>
-              <input className="num numin" aria-label="내 5등급 평균" type="number" step="0.01" min="1" max="5" value={myS} onChange={(e) => setMyS(e.target.value)} />
+              <input className="num numin" aria-label="내 5등급 평균" type="number" step="0.01" min="1" max="5" value={myS} onChange={(e) => { setManual(true); setMyS(e.target.value); }} />
               <span style={{ opacity: 0.8, paddingBottom: 4 }}>평균 등급</span></div>
-            <div className="ln"><span>기준</span><b>직접 입력</b></div>
-            <p className="small" style={{ opacity: 0.8, marginTop: 6 }}>성적이 올라오면 내 성적으로 자동으로 채워져요.</p>
+            <div className="ln"><span>기준</span><b>{fromGrades ? `내 성적 국영수사과 (${summary?.terms}개 학기)` : '직접 입력'}</b></div>
+            {summary?.avg_all != null && <div className="ln"><span>전 과목</span><b>{f2(Number(summary.avg_all))}</b></div>}
+            {manual && summary?.avg_core != null
+              ? <button className="pill" style={{ marginTop: 8 }} onClick={() => setManual(false)}>내 성적으로 되돌리기</button>
+              : <p className="small" style={{ opacity: 0.8, marginTop: 6 }}>{summary?.avg_core != null ? '숫자를 바꿔서 다른 등급으로도 미리 볼 수 있어요.' : '성적이 올라오면 내 성적으로 자동으로 채워져요.'}</p>}
           </div>
           <div className="card"><h3><GraduationCap size={20} />계열·학과</h3>
             {!tree.length && <p className="mute small">계열 목록을 불러오는 중이에요.</p>}

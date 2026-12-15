@@ -7,6 +7,7 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Reset from './pages/Reset';
 import Univ from './pages/Univ';
+import MyGrades from './pages/MyGrades';
 import Record from './pages/Record';
 import Strategy from './pages/Strategy';
 import Students from './pages/Students';
@@ -24,6 +25,7 @@ export default function App() {
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
               <Route path="/reset" element={<Reset />} />
+              <Route path="/grades" element={<Guard need="member"><MyGrades /></Guard>} />
               <Route path="/univ" element={<Guard need="member"><Univ /></Guard>} />
               <Route path="/record" element={<Guard need="member"><Record /></Guard>} />
               <Route path="/strategy" element={<Guard need="member"><Strategy /></Guard>} />
