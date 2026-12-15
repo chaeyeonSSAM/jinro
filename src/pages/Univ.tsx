@@ -142,7 +142,7 @@ export default function Univ() {
           </div>
           {err && <p className="mute">{err}</p>}
           <div className="tbl scroll"><table className="stack" id="res">
-            <thead><tr><th>판정</th><th>대학 / 학과</th><th>전형</th><th>지역</th><th className="n">모집</th><th className="n">경쟁률</th><th className="n">배치등급</th><th>수능최저</th><th className="n gm">광문고 합격</th><th className="act"></th></tr></thead>
+            <thead><tr><th>판정</th><th>대학 / 학과</th><th>전형</th><th>지역</th><th className="n">모집</th><th className="n">경쟁률</th><th className="n">배치등급</th><th>수능<br />최저</th><th className="n gm">광문고<br />합격</th><th className="act"></th></tr></thead>
             <tbody>{rows.length ? rows.map(({ p, j }) => (
               <tr key={p.id}>
                 <td>{j != null ? <span className={`chip j-${j}`}>{JUDGE[j].k}</span> : <span className="chip g" title="종합전형은 서류·면접 비중이 커서 등급만으로 판정하지 않아요">{p.type === '종합' ? '종합참고' : '참고'}</span>}</td>
@@ -151,7 +151,7 @@ export default function Univ() {
                 <td>{p.region}</td><td className="n">{p.quota ?? p.extra?.['모집인원(원문)'] ?? '-'}</td><td className="n">{p.comp_rate != null ? Number(p.comp_rate).toFixed(2) : '-'}</td>
                 <td className="n">{p.cut70_5 != null ? <><span className="v">{f2(Number(p.cut70_5))}</span><span className="orig">9등급 {f2(Number(p.cut70_raw))}</span></> : '-'}</td>
                 <td><Csat v={p.csat_min} /></td>
-                <td className="n gm"><span className="mute" style={{ fontWeight: 400 }}>자료 대기</span></td>
+                <td className="n gm"><span className="mute" style={{ fontWeight: 400 }}>대기</span></td>
                 <td className="act"><button className="more" onClick={() => setMore(p)}>더보기<ChevronRight size={14} /></button></td>
               </tr>)) : <tr><td colSpan={10} style={{ textAlign: 'center', padding: 40 }} className="mute">{busy ? '불러오는 중이에요.' : '조건에 맞는 대학이 없어요. 지역이나 계열을 넓혀 보세요.'}</td></tr>}</tbody>
           </table></div>
