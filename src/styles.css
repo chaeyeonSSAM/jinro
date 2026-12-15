@@ -318,4 +318,4 @@ select.in{padding-right:40px;text-overflow:ellipsis}
 button.slot{cursor:pointer}button.slot:disabled{cursor:default}
 .card h3 .pill{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;padding:5px 10px}
 .card h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#res th.gm,#res td.gm{min-width:58px}
+@media(min-width:601px) and (max-width:1400px){#res th:nth-child(4),#res td:nth-child(4){display:none}}
