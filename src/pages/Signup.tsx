@@ -8,7 +8,7 @@ import { QUESTIONS, PASSWORD_HINT, validPassword } from '../lib/questions';
 import { KINDS, Kind } from './Login';
 
 // 2026 교무실 배치도(업무분장) 기준. 학년도마다 바뀌면 여기만 고치면 됨
-const DEPTS = ['교무기획부', '교과연구부', '교육과정부', '진학지도부', '생활상담부', '안전정보부', '1학년부', '2학년부', '3학년부', '교장·교감', '보건·상담', '행정실', '기타'];
+const DEPTS = ['교무기획부', '교과연구부', '교육과정부', '진학지도부(3학년부)', '생활상담부', '안전정보부', '1학년부', '2학년부', '교장·교감', '보건·상담', '행정실', '기타'];
 const STEP_NAMES = ['역할', '본인 확인', '비밀번호', '확인 질문'];
 const thisYear = () => { const d = new Date(); return d.getMonth() + 1 >= 3 ? d.getFullYear() : d.getFullYear() - 1; };
 
@@ -24,7 +24,8 @@ export default function Signup() {
   const [hrC, setHrC] = useState(1);
   const [checked, setChecked] = useState<{ label: string; login_id: string; remaining?: number } | null>(null);
   const [pw, setPw] = useState(''); const [pw2, setPw2] = useState('');
-  const [answers, setAnswers] = useState<string[]>(Array(10).fill(''));
+  const [qNo, setQNo] = useState(1);
+  const [answer, setAnswer] = useState('');
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   const { applySession } = useAuth();
   const { sheet } = useUi();
@@ -46,12 +47,11 @@ export default function Signup() {
       if (pw !== pw2) return setErr('두 비밀번호가 달라요.');
     }
     if (step === 3) {
-      const empty = answers.filter((a) => !a.trim()).length;
-      if (empty) return setErr(`아직 ${empty}개 질문이 비어 있어요.`);
+      if (!answer.trim()) return setErr('고른 질문의 답을 입력해 주세요.');
       setBusy(true);
       try {
         const r = await callFn('signup', {
-          role, year, student_no: sno, name, password: pw, answers, dept,
+          role, year, student_no: sno, name, password: pw, question_no: qNo, answer, dept,
           homeroom: role === 'teacher' && isHr ? `${hrG}-${hrC}` : null,
         });
         if (r.session) await applySession(r.session);
@@ -123,11 +123,14 @@ export default function Signup() {
       </>)}
 
       {step === 3 && (<>
-        <p className="mute" style={{ marginTop: 14 }}>개인정보와 관계없는 질문 10개에 답해 주세요. 비밀번호를 잊으면 이 중 3개를 무작위로 물어봐요. 띄어쓰기와 대소문자는 구분하지 않아요.</p>
-        <div className="qgrid">{QUESTIONS.map((q, i) => (
-          <div className="q" key={q}><label htmlFor={`qa${i}`}>{i + 1}. {q}</label>
-            <input className="in" id={`qa${i}`} value={answers[i]} onChange={(e) => setAnswers(answers.map((a, j) => (j === i ? e.target.value : a)))} /></div>
-        ))}</div>
+        <p className="mute" style={{ marginTop: 14 }}>비밀번호를 잊었을 때 물어볼 질문 하나를 골라 답해 주세요. 개인정보와 관계없는 질문만 있어요. 띄어쓰기와 대소문자는 구분하지 않아요.</p>
+        <label className="f" htmlFor="qNo">확인 질문</label>
+        <select className="in" id="qNo" value={qNo} onChange={(e) => setQNo(Number(e.target.value))}>
+          {QUESTIONS.map((q, i) => <option key={q} value={i + 1}>{q}</option>)}
+        </select>
+        <label className="f" htmlFor="qAns">답</label>
+        <input className="in" id="qAns" value={answer} onChange={(e) => setAnswer(e.target.value)} autoComplete="off" placeholder="나만 아는 답으로 적어 주세요" />
+        <p className="hint">답은 암호화해서 저장해서 관리자도 볼 수 없어요. 꼭 기억해 두세요.</p>
       </>)}
 
       {err && <Msg kind="no"><CircleAlert size={20} />{err}</Msg>}

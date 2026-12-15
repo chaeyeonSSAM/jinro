@@ -12,12 +12,17 @@ export function to5(g9: number): number {
 }
 export const f2 = (x: number) => (Math.round(x * 100) / 100).toFixed(2);
 
-/** 판정: 내 5등급 - 환산 70%컷 (관리자 설정으로 바꿀 수 있게 3단계에서 DB로 옮길 예정) */
+/**
+ * 판정: 상대 차이 r = (내 등급 - 70%컷) / 70%컷. 양수면 내 등급이 컷보다 낮음(불리).
+ * 경계값은 교사용 대입 프로그램의 실제 판정 2.9만 건을 역산해 맞춤 (관리자 설정으로 3단계에서 DB 이전 예정).
+ * 컷이 1.2인데 내가 1.4이면 r = 0.17 → 상향, 컷 3.0에 내가 3.4이면 r = 0.13 → 상향.
+ */
 export const JUDGE = [
-  { k: '과도상향', min: 0.5 }, { k: '상향', min: 0.25 }, { k: '소신', min: 0.1 },
-  { k: '적정', min: -0.2 }, { k: '하향', min: -0.5 }, { k: '과도하향', min: -99 },
+  { k: '과도상향', min: 0.2 }, { k: '상향', min: 0.08 }, { k: '소신', min: -0.0001 },
+  { k: '적정', min: -0.07 }, { k: '하향', min: -0.19 }, { k: '과도하향', min: -99 },
 ];
-export function judge(diff: number): number {
-  for (let i = 0; i < JUDGE.length; i++) if (diff > JUDGE[i].min) return i;
+export function judge(my: number, cut: number): number {
+  const r = cut > 0 ? (my - cut) / cut : 0;
+  for (let i = 0; i < JUDGE.length; i++) if (r > JUDGE[i].min) return i;
   return JUDGE.length - 1;
 }

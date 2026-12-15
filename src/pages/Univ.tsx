@@ -25,7 +25,7 @@ export default function Univ() {
 
   const rows = useMemo(() => PROGS.map((p) => {
     const c70 = p.c70 != null ? to5(p.c70) : null;
-    return { p, c50: p.c50 != null ? to5(p.c50) : null, c70, gm: p.gm != null ? to5(p.gm) : null, j: c70 != null ? judge(my - c70) : null };
+    return { p, c50: p.c50 != null ? to5(p.c50) : null, c70, gm: p.gm != null ? to5(p.gm) : null, j: c70 != null ? judge(my, c70) : null };
   }).filter((r) => regions.has(r.p.region) && types.has(r.p.type) && leaf.has(r.p.dept))
     .filter((r) => min === 'all' || (min === 'no') === (r.p.min === 'X'))
     .filter((r) => !q || [r.p.univ, r.p.dept, r.p.track, r.p.type].join(' ').includes(q))

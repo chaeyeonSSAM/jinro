@@ -8,8 +8,9 @@ Deno.serve(handle(async (b) => {
   if (!['student', 'parent', 'teacher'].includes(role)) return fail('역할을 골라 주세요.');
   const checkOnly = b.check === true; // 1단계 '명렬 확인' 버튼: 계정을 만들지 않고 확인만
   if (!checkOnly && !validPassword(b.password)) return fail(PASSWORD_RULE);
-  const answers: string[] = Array.isArray(b.answers) ? b.answers.map((a: unknown) => String(a ?? '')) : [];
-  if (!checkOnly && (answers.length !== QUESTION_COUNT || answers.some((a) => !a.trim()))) return fail('확인 질문 10개에 모두 답해 주세요.');
+  const questionNo = Number(b.question_no);
+  const answer = String(b.answer ?? '');
+  if (!checkOnly && (!(questionNo >= 1 && questionNo <= QUESTION_COUNT) || !answer.trim())) return fail('확인 질문을 고르고 답을 입력해 주세요.');
 
   let profile: Record<string, unknown>;
   let aliases: { alias: string; school_year: number | null }[] = [];
@@ -74,7 +75,7 @@ Deno.serve(handle(async (b) => {
     if (pErr) throw pErr; // 동시에 가입한 경우 고유 제약에서 막힘
     const { error: aErr } = await admin.from('login_aliases').insert(aliases.map((a) => ({ ...a, user_id: uid })));
     if (aErr) throw aErr;
-    const { error: qErr } = await admin.rpc('set_security_answers', { p_user: uid, p_answers: answers });
+    const { error: qErr } = await admin.rpc('set_security_answer', { p_user: uid, p_no: questionNo, p_answer: answer });
     if (qErr) throw qErr;
     if (homeroom) await admin.from('teacher_homerooms').insert({ user_id: uid, school_year: currentSchoolYear(), homeroom });
   } catch (e) {
