@@ -283,3 +283,7 @@ svg.lucide{flex:none}
 #res th.act{background:var(--sub)}
 @media(max-width:600px){#res td.act{position:static;box-shadow:none}}
 #res tr:hover td.act{background:var(--card)}
+#res th,#res td{padding-left:8px;padding-right:8px}
+#res td:nth-child(2),#res td:nth-child(3){word-break:keep-all;min-width:0}
+#res td .u{white-space:nowrap}
+#res td:nth-child(3) .orig{max-width:9em}
