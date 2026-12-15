@@ -295,3 +295,8 @@ svg.lucide{flex:none}
 .major-pick b{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
 .alt-list{margin:10px 0 0;padding-left:18px;display:grid;gap:6px;font-size:14px}
 details summary{cursor:pointer;display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
+.mode-seg{min-width:200px;align-self:flex-end}
+.mode-seg button{font-size:16px;padding:10px 22px}
+.pct-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pct-grid label{display:grid;gap:4px;font-size:11.5px;opacity:.85;font-weight:700}
+.pct-grid input{height:40px;border-radius:10px;border:0;background:rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:16px;text-align:center;width:100%}
