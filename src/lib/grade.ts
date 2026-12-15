@@ -1,4 +1,12 @@
-/** 9등급 → 5등급 단순 환산: 등급 중앙 누적백분위를 이어 붙여 보간 (DB 함수 to_5grade 와 같은 식) */
+/**
+ * 9등급 → 5등급 환산.
+ * 5등급 1.00~2.95 구간은 '내신 등급 변환표(5등급→9등급)'의 9등급(평균) 열을 거꾸로 보간함 (DB 함수 to_5grade 와 같은 식).
+ * 9등급 4.86(=5등급 2.95)보다 낮은 성적은 표에 없어서, 누적 비율 중앙값 보간식에 이어 붙여 9등급 9.00 = 5등급 5.00 이 되게 외삽함 (가정).
+ */
+export const TABLE_5 = [1.00, 1.05, 1.10, 1.15, 1.20, 1.25, 1.30, 1.35, 1.40, 1.45, 1.50, 1.55, 1.60, 1.65, 1.70, 1.75, 1.80, 1.85, 1.90, 1.95,
+  2.00, 2.05, 2.10, 2.15, 2.20, 2.25, 2.30, 2.35, 2.40, 2.45, 2.50, 2.55, 2.60, 2.65, 2.70, 2.75, 2.80, 2.85, 2.90, 2.95];
+export const TABLE_9AVG = [1.18, 1.36, 1.51, 1.63, 1.73, 1.85, 1.95, 2.05, 2.14, 2.25, 2.34, 2.42, 2.48, 2.61, 2.69, 2.79, 2.82, 2.97, 3.06, 3.15,
+  3.21, 3.33, 3.40, 3.53, 3.60, 3.68, 3.77, 3.86, 3.97, 4.03, 4.11, 4.20, 4.27, 4.38, 4.45, 4.54, 4.62, 4.71, 4.78, 4.86];
 const M9 = [2, 7.5, 17, 31.5, 50, 68.5, 83, 92.5, 98];
 const M5 = [5, 22, 50, 78, 95];
 function interp(x: number, xs: number[], ys: number[]) {
@@ -6,9 +14,22 @@ function interp(x: number, xs: number[], ys: number[]) {
   for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return ys[i - 1] + ((ys[i] - ys[i - 1]) * (x - xs[i - 1])) / (xs[i] - xs[i - 1]);
   return ys[ys.length - 1];
 }
-export function to5(g9: number): number {
+function byPercentile(g9: number) {
   const p = interp(Math.min(9, Math.max(1, g9)), [1, 2, 3, 4, 5, 6, 7, 8, 9], M9);
-  return Math.max(1, Math.min(5, interp(p, M5, [1, 2, 3, 4, 5])));
+  return interp(p, M5, [1, 2, 3, 4, 5]);
+}
+const T9 = TABLE_9AVG[TABLE_9AVG.length - 1], T5 = TABLE_5[TABLE_5.length - 1];
+export function to5(g9: number): number {
+  if (!(g9 > 0)) return NaN;
+  if (g9 <= T9) return interp(g9, TABLE_9AVG, TABLE_5);
+  // 표 끝(4.86→2.95)에서 9.00→5.00까지: 백분위 보간식에 이어 붙이고 끝에서 차이가 0이 되게 맞춤
+  const off = (T5 - byPercentile(T9)) * (9 - Math.min(9, g9)) / (9 - T9);
+  return Math.min(5, byPercentile(g9) + off);
+}
+/** 5등급 → 9등급(평균) */
+export function to9(g5: number): number {
+  if (g5 <= T5) return interp(g5, TABLE_5, TABLE_9AVG);
+  let lo = T9, hi = 9; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (to5(m) < g5) lo = m; else hi = m; } return (lo + hi) / 2;
 }
 export const f2 = (x: number) => (Math.round(x * 100) / 100).toFixed(2);
 

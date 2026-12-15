@@ -1,6 +1,6 @@
 import { JUDGE, to5, f2 } from '../../lib/grade';
 
-const XS = [1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7];
+const XS = [1.18, 1.5, 2, 2.5, 3, 3.21, 4, 4.86, 5, 6, 7, 9];
 export default function Rules() {
   return (<>
     <div className="card">
@@ -13,7 +13,7 @@ export default function Rules() {
     </div>
     <div className="card" style={{ marginTop: 14 }}>
       <h3>9등급 → 5등급 단순 환산</h3>
-      <p className="mute" style={{ marginTop: 6 }}>9등급 중앙 누적 비율(2, 7.5, 17, 31.5, 50, 68.5, 83, 92.5, 98%)로 백분위를 구해 5등급 중앙 비율(5, 22, 50, 78, 95%)에 보간해요.</p>
+      <p className="mute" style={{ marginTop: 6 }}>5등급 1.00~2.95 구간은 '내신 등급 변환표(5등급→9등급)'의 9등급(평균) 열을 거꾸로 보간해요. 9등급 4.86(=5등급 2.95)보다 아래는 표에 없어서 누적 비율 기준 보간식에 이어 붙여 9등급 9.00이 5등급 5.00이 되게 맞췄어요(가정).</p>
       <div className="scroll" style={{ marginTop: 12 }}><table><thead><tr><th>9등급</th>{XS.map((x) => <th key={x} className="n">{x}</th>)}</tr></thead>
         <tbody><tr><td><b>5등급</b></td>{XS.map((x) => <td key={x} className="n">{f2(to5(x))}</td>)}</tr></tbody></table></div>
     </div>

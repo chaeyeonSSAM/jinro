@@ -110,7 +110,7 @@ export default function Univ() {
               <div className="eq">=</div>
               <div><label className="f" style={{ marginTop: 0 }}>5등급 환산</label><output>{isNaN(cvN) ? '-' : f2(to5(cvN))}</output></div>
             </div>
-            <p className="hint">누적 비율 중앙값 보간에 의한 단순 환산이에요. 대학별 자체 환산식과 다를 수 있어요.</p>
+            <p className="hint">내신 등급 변환표(9등급 평균 열) 기준이에요. 9등급 4.86보다 아래는 표 추세로 이어 붙인 추정값이에요. 대학별 자체 환산식과 다를 수 있어요.</p>
           </div>
         </aside>
         <div>
@@ -138,7 +138,7 @@ export default function Univ() {
                 <td><button className="more" onClick={() => setMore(p)}>더보기<ChevronRight size={14} /></button></td>
               </tr>)) : <tr><td colSpan={10} style={{ textAlign: 'center', padding: 40 }} className="mute">{busy ? '불러오는 중이에요.' : '조건에 맞는 대학이 없어요. 지역이나 계열을 넓혀 보세요.'}</td></tr>}</tbody>
           </table></div>
-          <p className="sample" style={{ marginTop: 10 }}>배치등급은 교사용 대입 프로그램의 2027학년도 배치 기준(9등급)을 5등급으로 단순 환산한 값이에요. 원서 결정은 담임 상담을 거쳐 주세요.</p>
+          <p className="sample" style={{ marginTop: 10 }}>배치등급은 교사용 대입 프로그램의 2027학년도 배치 기준(9등급)을 등급 변환표로 5등급 환산한 값이에요. 원서 결정은 담임 상담을 거쳐 주세요.</p>
         </div>
       </div>
       <div className={`drawer ${more ? 'on' : ''}`} role="dialog" aria-label="전형 상세">
