@@ -276,3 +276,4 @@ svg.lucide{flex:none}
 .kpi em{font-style:normal;font-size:12px;color:var(--mute)}
 .chip.g1{background:#1d2f6f;color:#fff}.chip.g2{background:#3d55a8;color:#fff}.chip.g3{background:#dfe5f7;color:#1d2f6f}
 .chip.g4,.chip.g5{background:var(--sub);color:var(--ink)}.chip.g6,.chip.g7,.chip.g8,.chip.g9{background:#fbe3e5;color:#a81f2b}
+.chip.csat{background:var(--navy-t);color:var(--navy);white-space:normal;line-height:1.35;max-width:180px}
