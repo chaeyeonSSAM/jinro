@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Plus, ScanSearch, Calendar } from 'lucide-react';
+import { Plus, Calendar } from 'lucide-react';
 import { supabase, configured } from '../lib/supabase';
 import { useAuth, allowed } from '../lib/auth';
 import { useUi } from '../lib/ui';
+import RecordPdf from '../components/RecordPdf';
 
 type Ent = { id?: string; grade: number; area: string; activity: string; note: string };
 const AREAS = ['자율·자치', '동아리', '진로', '세특'];
@@ -36,15 +37,11 @@ export default function Record() {
               : <div className="ent mute" style={{ textAlign: 'center' }}>아직 기록이 없어요</div>}</div>;
         })}</div>
       ) : <p className="mute">교사는 학생 조회에서 학생을 골라 기록을 볼 수 있게 4단계에서 연결해요.</p>}
-      <div className="card" style={{ marginTop: 16 }}>
-        {allowed(level, 'teacher') ? (<>
-          <h3 style={{ display: 'flex', gap: 8, alignItems: 'center' }}><ScanSearch color="var(--navy)" />생활기록부 PDF 분석 (교사)</h3>
-          <p className="mute" style={{ marginTop: 6 }}>PDF를 올리면 영역별 핵심 역량, 전공 연계도, 학년별 성장 흐름, 보완점을 정리해요. 학교 개인정보 검토가 끝나면 4단계에서 열어요.</p>
-        </>) : (<>
-          <h3 style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Calendar color="var(--navy)" />교육계획서 활동에서 고르기</h3>
-          <p className="mute" style={{ marginTop: 6 }}>관리자가 창의적체험활동 연간계획표를 올리면 활동 이름을 목록에서 고를 수 있게 바뀌어요.</p>
-        </>)}
-      </div>
+      <RecordPdf />
+      {!allowed(level, 'teacher') && <div className="card" style={{ marginTop: 16 }}>
+        <h3 style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Calendar color="var(--navy)" />교육계획서 활동에서 고르기</h3>
+        <p className="mute" style={{ marginTop: 6 }}>관리자가 창의적체험활동 연간계획표를 올리면 활동 이름을 목록에서 고를 수 있게 바뀌어요.</p>
+      </div>}
     </div>
   );
 }

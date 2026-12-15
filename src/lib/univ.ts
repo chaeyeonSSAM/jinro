@@ -1,11 +1,11 @@
 // 대학 찾기·원서 전략이 같이 쓰는 행 모양과 조회 열
 export type UnivRow = {
   id: string; univ: string; region: string; type: string; track: string; dept: string; major_l: string; major_m: string;
-  quota: number | null; comp_rate: number | null; cut70_5: number | null; cut70_raw: number | null; extra: Record<string, string> | null; source: string;
+  quota: number | null; comp_rate: number | null; cut70_5: number | null; cut70_raw: number | null; extra: Record<string, string> | null; source: string; school_year: number | null;
   csat_min: string | null; method: string | null; interview: string | null; interview_type: string | null; rule_note: string | null; rule_source: string | null; rule_year: number | null;
   jungsi_group: string | null; cut_pct50: number | null; cut_pct70: number | null; ratio: string | null; eng_method: string | null; qualitative: boolean | null; school_record: boolean | null;
 };
-export const UNIV_COLS = 'id,univ,region,type,track,dept,major_l,major_m,quota,comp_rate,cut70_5,cut70_raw,extra,source,csat_min,method,interview,interview_type,rule_note,rule_source,rule_year,jungsi_group,cut_pct50,cut_pct70,ratio,eng_method,qualitative,school_record';
+export const UNIV_COLS = 'id,univ,region,type,track,dept,major_l,major_m,quota,comp_rate,cut70_5,cut70_raw,extra,source,school_year,csat_min,method,interview,interview_type,rule_note,rule_source,rule_year,jungsi_group,cut_pct50,cut_pct70,ratio,eng_method,qualitative,school_record';
 
 export const TYPE_DESC: Record<string, string> = {
   교과: '학생부 교과 성적(내신 등급)을 숫자로 계산해 뽑아요. 대학에 따라 서류나 면접이 조금 더해지기도 해요.',

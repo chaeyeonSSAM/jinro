@@ -319,3 +319,17 @@ button.slot{cursor:pointer}button.slot:disabled{cursor:default}
 .card h3 .pill{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;padding:5px 10px}
 .card h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 @media(min-width:601px) and (max-width:1400px){#res th:nth-child(4),#res td:nth-child(4){display:none}}
+.kw{display:flex;gap:6px;flex-wrap:wrap}.kw .pill{font-size:13px;padding:5px 10px}
+.rec-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.rec-list>li{border:1px solid var(--line);border-radius:14px;padding:12px 14px;break-inside:avoid}
+.rec-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pts{margin:8px 0 4px;padding-left:18px;display:grid;gap:3px;font-size:14.5px}
+mark{background:#fff3b0;color:inherit;border-radius:3px}
+.print-only{display:none}
+@media print{
+  body.print-summary *{visibility:hidden}
+  body.print-summary .print-area,body.print-summary .print-area *{visibility:visible}
+  body.print-summary .print-area{position:absolute;left:0;top:0;width:100%}
+  body.print-summary .no-print{display:none!important}
+  body.print-summary .print-only{display:block}
+}
