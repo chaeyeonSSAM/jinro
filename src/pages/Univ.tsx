@@ -241,7 +241,7 @@ export default function Univ() {
               </tr>)) : <tr><td colSpan={10} style={{ textAlign: 'center', padding: 40 }} className="mute">{busy ? '불러오는 중이에요.' : '조건에 맞는 대학이 없어요. 지역이나 계열을 넓혀 보세요.'}</td></tr>}</tbody>
             </>}
           </table></div>
-          <p className="sample" style={{ marginTop: 10 }}>배치등급은 교사용 대입 프로그램의 2027학년도 배치 기준(9등급)을 등급 변환표로 5등급 환산한 값이에요. 원서 결정은 담임 상담을 거쳐 주세요.</p>
+          <p className="sample" style={{ marginTop: 10 }}>{jungsi ? '정시 컷은 국어·수학·탐구 백분위 평균 기준이에요. 대학마다 반영 비율과 영어 반영 방식이 달라서 실제 환산점수와 차이가 날 수 있어요. 원서 결정은 담임 상담을 거쳐 주세요.' : <>배치등급은 교사용 대입 프로그램의 2027학년도 배치 기준(9등급)을 등급 변환표로 5등급 환산한 값이에요. 원서 결정은 담임 상담을 거쳐 주세요.</>}</p>
         </div>
       </div>
       <div className={`drawer ${more ? 'on' : ''}`} role="dialog" aria-label="전형 상세">
