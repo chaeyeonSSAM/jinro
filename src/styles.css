@@ -301,3 +301,20 @@ details summary{cursor:pointer;display:flex;gap:8px;align-items:center;font-weig
 .pct-grid label{display:grid;gap:4px;font-size:11.5px;opacity:.85;font-weight:700}
 .pct-grid input{height:40px;border-radius:10px;border:0;background:rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:16px;text-align:center;width:100%}
 .mygrade select.in{color:var(--ink);background:#fff}
+.dh{font-size:16px;margin-top:22px}
+.dp{font-size:14.5px;line-height:1.6;margin-top:6px}
+table.mini{margin-top:6px;font-size:14px}table.mini td,table.mini th{padding:6px 8px}
+td.ok{color:var(--ok);font-weight:800}
+select.in{padding-right:40px;text-overflow:ellipsis}
+.recent{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 12px}
+.recent button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:7px 12px;text-align:left;display:grid;gap:1px;max-width:100%}
+.recent button b{font-size:13px}.recent button span{font-size:11.5px;color:var(--mute)}
+.recent button:hover{border-color:var(--navy)}
+.recent .h{font-size:12px;color:var(--mute);align-self:center;display:flex;align-items:center;gap:4px}
+.csat-grid.j{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:600px){.csat-grid.j{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.linkish{border:0;background:none;padding:0;color:inherit;text-align:left;cursor:pointer}
+.linkish:hover b{text-decoration:underline}
+button.slot{cursor:pointer}button.slot:disabled{cursor:default}
+.card h3 .pill{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;padding:5px 10px}
+.card h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}

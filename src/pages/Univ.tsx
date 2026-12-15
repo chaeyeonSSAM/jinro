@@ -1,25 +1,28 @@
-import { Fragment, useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, Filter, GraduationCap, Map, Search, SlidersHorizontal, Calculator, User, X, LoaderCircle, ClipboardList } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, ChevronRight, Filter, GraduationCap, Map, Search, SlidersHorizontal, Calculator, User, LoaderCircle, ClipboardList, RotateCcw, History } from 'lucide-react';
 import { REGIONS } from '../lib/sample';
 import { JUDGE, judge, judgePct, to5, f2 } from '../lib/grade';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 import { useGradeSummary } from '../components/GradeView';
+import ProgramDetail from '../components/ProgramDetail';
+import { UNIV_COLS, UnivRow } from '../lib/univ';
+import { useMockPct } from '../lib/mockPct';
+import { ago, loadRecent, pushRecent, Recent } from '../lib/recent';
 
-type Row = { id: string; univ: string; region: string; type: string; track: string; dept: string; major_l: string; major_m: string;
-  quota: number | null; comp_rate: number | null; cut70_5: number | null; cut70_raw: number | null; extra: Record<string, string> | null; source: string;
-  csat_min: string | null; method: string | null; interview: string | null; rule_note: string | null; rule_source: string | null; rule_year: number | null;
-  jungsi_group: string | null; cut_pct50: number | null; cut_pct70: number | null; ratio: string | null; eng_method: string | null; qualitative: boolean | null; school_record: boolean | null };
-type Mock = { exam_date: string; grade_level: number; month: number; subject: string; percentile: number | null; grade: number | null };
+type Row = UnivRow;
 type Tri = 'all' | 'yes' | 'no';
+type Snap = { mode: '수시' | '정시'; leaf: string[]; regions: string[]; types: string[]; groups: string[]; near: boolean; csat: 'all' | 'none' | 'has'; qual: Tri; rec: Tri; q: string };
+const listLabel = (xs: string[], all: number, none = '전체') => (!xs.length || xs.length >= all ? none : xs.length <= 2 ? xs.join('·') : `${xs[0]} 외 ${xs.length - 1}개`);
+const regionLabel = (xs: string[]) => (xs.length === 3 && ['서울', '경기', '인천'].every((x) => xs.includes(x)) ? '수도권' : listLabel(xs, 17));
 type Tree = [string, [string, number][]][];
 const ORDER = ['인문사회', '경영경제', '교육', '자연과학', '공학', '의약보건', '예체능', '기타'];
 const LIMIT = 1000; // Supabase 기본 최대 행 수
 
 export default function Univ() {
   const [tree, setTree] = useState<Tree>([]);
-  const [leaf, setLeaf] = useState<Set<string>>(new Set(['컴퓨터·SW·AI', '전기·전자·반도체']));
-  const [open, setOpen] = useState<Set<string>>(new Set(['공학']));
+  const [leaf, setLeaf] = useState<Set<string>>(new Set());
+  const [open, setOpen] = useState<Set<string>>(new Set());
   const [regions, setRegions] = useState(new Set(['서울', '경기', '인천']));
   const [mode, setModeS] = useState<'수시' | '정시'>(() => (localStorage.getItem('gm.mode') === '정시' ? '정시' : '수시'));
   const setMode = (m: '수시' | '정시') => { setModeS(m); localStorage.setItem('gm.mode', m); setHide(new Set()); setMore(null); };
@@ -35,6 +38,15 @@ export default function Univ() {
   const [near, setNear] = useState(true);
   const [csat, setCsat] = useState<'all' | 'none' | 'has'>('all');
   const [side, setSide] = useState(false);
+  const { me: meR } = useAuth();
+  const [recent, setRecent] = useState<Recent<Snap>[]>(() => loadRecent<Snap>('univ', meR?.id));
+  const applying = useRef(false);
+  const applySnap = (v: Snap) => {
+    applying.current = true;
+    setModeS(v.mode); localStorage.setItem('gm.mode', v.mode); setLeaf(new Set(v.leaf)); setRegions(new Set(v.regions)); setTypes(new Set(v.types));
+    setGroups(new Set(v.groups)); setNear(v.near); setCsat(v.csat); setQual(v.qual); setRec(v.rec); setQ(v.q); setHide(new Set());
+    setOpen(new Set(tree.filter(([, ms]) => ms.some(([m]) => v.leaf.includes(m))).map(([L]) => L)));
+  };
   const [more, setMore] = useState<Row | null>(null);
   const [cv, setCv] = useState('2.40');
   const [myS, setMyS] = useState(() => localStorage.getItem('gm.my5') ?? '2.00');
@@ -48,28 +60,8 @@ export default function Univ() {
   useEffect(() => { localStorage.setItem('gm.my5', myS); }, [myS]);
 
   // 정시: 모의고사 백분위
-  const [mocks, setMocks] = useState<Mock[]>([]);
-  const [exam, setExam] = useState('recent3');
-  const [pk, setPk] = useState(''); const [pm, setPm] = useState(''); const [pt, setPt] = useState('');
-  const [eg, setEg] = useState(''); const [hg, setHg] = useState('');
-  useEffect(() => {
-    if (!me?.student_id) return;
-    supabase.from('mock_exams').select('exam_date, grade_level, month, subject, percentile, grade').eq('student_id', me.student_id).order('exam_date')
-      .then(({ data }) => setMocks((data as Mock[]) ?? []));
-  }, [me?.student_id]);
-  const examDates = useMemo(() => [...new Set(mocks.map((m) => m.exam_date))].sort().reverse(), [mocks]);
-  useEffect(() => {
-    if (!mocks.length) return;
-    const dates = exam === 'recent3' ? examDates.slice(0, 3) : exam === 'latest' ? examDates.slice(0, 1) : [exam];
-    const L = mocks.filter((m) => dates.includes(m.exam_date));
-    const av = (subj: string[], f: 'percentile' | 'grade') => { const v = L.filter((m) => subj.includes(m.subject) && m[f] != null).map((m) => Number(m[f])); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
-    const s = (x: number | null, d = 1) => (x == null ? '' : x.toFixed(d));
-    setPk(s(av(['국어'], 'percentile'))); setPm(s(av(['수학'], 'percentile'))); setPt(s(av(['사회탐구', '과학탐구'], 'percentile')));
-    setEg(s(av(['영어'], 'grade'), 0)); setHg(s(av(['한국사'], 'grade'), 0));
-  }, [mocks, exam, examDates]);
-  const pcts = [pk, pm, pt].map(parseFloat).filter((x) => !isNaN(x));
-  const myPct = pcts.length === 3 ? pcts.reduce((a, b) => a + b, 0) / 3 : NaN;
-  const examLabel = (d: string) => { const m = mocks.find((x) => x.exam_date === d)!; return `${m.grade_level}학년 ${m.month}월`; };
+  const mp = useMockPct(me?.student_id);
+  const myPct = mp.myPct;
   useEffect(() => { if (jungsi && jTotal == null) supabase.from('univ_rows').select('id', { count: 'exact', head: true }).eq('type', '정시').then(({ count }) => setJTotal(count ?? 0)); }, [jungsi, jTotal]);
   useEffect(() => { const t = setTimeout(() => setQq(q.trim()), 350); return () => clearTimeout(t); }, [q]);
 
@@ -82,10 +74,10 @@ export default function Univ() {
   }, []);
 
   useEffect(() => {
-    if (!regions.size || !leaf.size || (jungsi ? !groups.size : !types.size)) { setData([]); return; }
+    if (!regions.size || (jungsi ? !groups.size : !types.size)) { setData([]); return; }
     let alive = true; setBusy(true); setErr('');
-    let query = supabase.from('univ_rows').select('id,univ,region,type,track,dept,major_l,major_m,quota,comp_rate,cut70_5,cut70_raw,extra,source,csat_min,method,interview,rule_note,rule_source,rule_year,jungsi_group,cut_pct50,cut_pct70,ratio,eng_method,qualitative,school_record')
-      .in('region', [...regions]).in('major_m', [...leaf]).limit(LIMIT);
+    let query = supabase.from('univ_rows').select(UNIV_COLS).in('region', [...regions]).limit(LIMIT);
+    if (leaf.size) query = query.in('major_m', [...leaf]);
     if (jungsi) {
       query = query.eq('type', '정시').in('jungsi_group', [...groups]).order('cut_pct70', { ascending: false, nullsFirst: false });
       if (near && !isNaN(myPct)) query = query.gte('cut_pct70', +(myPct - 12).toFixed(1)).lte('cut_pct70', +(myPct + 8).toFixed(1));
@@ -102,6 +94,18 @@ export default function Univ() {
     query.then(({ data: d, error }) => { if (!alive) return; setBusy(false); if (error) setErr('대학 자료를 불러오지 못했어요.'); setData((d ?? []) as Row[]); });
     return () => { alive = false; };
   }, [regions, types, leaf, qq, near, my, csat, jungsi, groups, qual, rec, myPct]);
+
+  useEffect(() => {
+    if (busy) return;
+    if (applying.current) { applying.current = false; return; }
+    const t = setTimeout(() => {
+      const v: Snap = { mode, leaf: [...leaf].sort(), regions: [...regions].sort(), types: [...types].sort(), groups: [...groups].sort(), near, csat, qual, rec, q: qq };
+      const label = [mode, listLabel(v.leaf, 999, '전체 계열'), regionLabel(v.regions), jungsi ? listLabel(v.groups.map((g) => `${g}군`), 3, '가·나·다군') : listLabel(v.types, 3)].join(' · ') + (qq ? ` · "${qq}"` : '');
+      const sub = jungsi ? (isNaN(myPct) ? '' : `백분위 ${myPct.toFixed(1)}`) : `내신 ${myS}`;
+      setRecent(pushRecent('univ', meR?.id, { label, sub, v }));
+    }, 4000);
+    return () => clearTimeout(t);
+  }, [busy, mode, leaf, regions, types, groups, near, csat, qual, rec, qq]); // eslint-disable-line
 
   const toggleSet = <T,>(s: Set<T>, v: T) => { const n = new Set(s); n.has(v) ? n.delete(v) : n.add(v); return n; };
   const setMany = (L: string[], on: boolean) => { const n = new Set(leaf); L.forEach((x) => (on ? n.add(x) : n.delete(x))); setLeaf(n); };
@@ -129,14 +133,14 @@ export default function Univ() {
           {jungsi ? (
           <div className="card mygrade">
             <h3><User size={20} />내 모의고사 (정시)</h3>
-            {mocks.length > 0 && <select className="in" aria-label="기준 시험" style={{ marginBottom: 10 }} value={exam} onChange={(e) => setExam(e.target.value)}>
-              <option value="recent3">최근 3회 평균</option><option value="latest">가장 최근 시험</option>{examDates.map((d) => <option key={d} value={d}>{examLabel(d)}</option>)}</select>}
+            {mp.hasMocks && <select className="in" aria-label="기준 시험" style={{ marginBottom: 10 }} value={mp.exam} onChange={(e) => mp.setExam(e.target.value)}>
+              <option value="recent3">최근 3회 평균</option><option value="latest">가장 최근 시험</option>{mp.examDates.map((d) => <option key={d} value={d}>{mp.examLabel(d)}</option>)}</select>}
             <div className="pct-grid">
-              {([['국어 백분위', pk, setPk], ['수학 백분위', pm, setPm], ['탐구 백분위', pt, setPt], ['영어 등급', eg, setEg], ['한국사 등급', hg, setHg]] as [string, string, (v: string) => void][]).map(([t, v, f]) =>
+              {mp.fields.map(([t, v, f]) =>
                 <label key={t}><span>{t}</span><input type="number" min="0" max={t.includes('등급') ? 9 : 100} step="0.1" value={v} onChange={(e) => f(e.target.value)} /></label>)}
             </div>
             <div className="ln" style={{ marginTop: 10 }}><span>국수탐 백분위 평균</span><b style={{ fontSize: 22 }}>{isNaN(myPct) ? '-' : myPct.toFixed(1)}</b></div>
-            <p className="small" style={{ opacity: 0.8, marginTop: 6 }}>{mocks.length ? '탐구는 두 과목 평균이에요. 숫자를 바꿔서 미리 볼 수 있어요.' : '모의고사가 올라오면 자동으로 채워져요. 직접 넣어도 돼요.'}</p>
+            <p className="small" style={{ opacity: 0.8, marginTop: 6 }}>{mp.hasMocks ? '탐구는 두 과목 평균이에요. 숫자를 바꿔서 미리 볼 수 있어요.' : '모의고사가 올라오면 자동으로 채워져요. 직접 넣어도 돼요.'}</p>
           </div>) : (
           <div className="card mygrade">
             <h3><User size={20} />내 내신 (5등급제)</h3>
@@ -149,7 +153,9 @@ export default function Univ() {
               ? <button className="pill" style={{ marginTop: 8 }} onClick={() => setManual(false)}>내 성적으로 되돌리기</button>
               : <p className="small" style={{ opacity: 0.8, marginTop: 6 }}>{summary?.avg_core != null ? '숫자를 바꿔서 다른 등급으로도 미리 볼 수 있어요.' : '성적이 올라오면 내 성적으로 자동으로 채워져요.'}</p>}
           </div>)}
-          <div className="card"><h3><GraduationCap size={20} />계열·학과</h3>
+          <div className="card"><h3 style={{ justifyContent: 'space-between' }}><span style={{ display: 'flex', gap: 8, alignItems: 'center' }}><GraduationCap size={20} />계열·학과</span>
+              <button className="pill" onClick={() => { setLeaf(new Set()); setOpen(new Set()); }} disabled={!leaf.size}><RotateCcw size={14} />초기화</button></h3>
+            <p className="hint" style={{ marginTop: 0, marginBottom: 8 }}>{leaf.size ? `${leaf.size}개 계열을 보고 있어요.` : '아무것도 고르지 않으면 전체 계열을 보여 줘요.'}</p>
             {!tree.length && <p className="mute small">계열 목록을 불러오는 중이에요.</p>}
             <div className="tree"><ul>{tree.map(([L, ms]) => {
               const names = ms.map((m) => m[0]), n = names.filter((x) => leaf.has(x)).length;
@@ -207,6 +213,8 @@ export default function Univ() {
             <button className="btn g fbtn" onClick={() => setSide(!side)}><Filter size={20} />필터</button>
             <select className="in" style={{ width: 'auto', flex: '0 0 auto' }} value={sort} onChange={(e) => setSort(e.target.value)}><option value="n">가까운 순</option><option value="j">판정순</option><option value="c">배치등급순</option><option value="r">경쟁률순</option><option value="u">대학명순</option></select>
           </div>
+          {recent.length > 0 && <div className="recent"><span className="h"><History size={14} />최근 조회</span>
+            {recent.map((x) => <button key={x.at} onClick={() => applySnap(x.v)} title="이 조건으로 다시 보기"><b>{x.label}</b><span>{[x.sub, ago(x.at)].filter(Boolean).join(' · ')}</span></button>)}</div>}
           <div className="res-top" style={{ justifyContent: 'space-between' }}>
             <div className="legend">{JUDGE.map((j, i) => <button key={j.k} className={hide.has(i) ? '' : 'on'} onClick={() => setHide(toggleSet(hide, i))} title={`${j.k} 보기 전환`}><span className={`chip j-${i}`}>{j.k}</span></button>)}</div>
             <span className="mute small">{busy ? <><LoaderCircle size={14} className="spin" /> 불러오는 중</> : `${rows.length.toLocaleString()}건${data.length >= LIMIT ? ` (상위 ${LIMIT}건까지 표시, 조건을 좁혀 보세요)` : ''}`}</span>
@@ -244,32 +252,7 @@ export default function Univ() {
           <p className="sample" style={{ marginTop: 10 }}>{jungsi ? '정시 컷은 국어·수학·탐구 백분위 평균 기준이에요. 대학마다 반영 비율과 영어 반영 방식이 달라서 실제 환산점수와 차이가 날 수 있어요. 원서 결정은 담임 상담을 거쳐 주세요.' : <>배치등급은 교사용 대입 프로그램의 2027학년도 배치 기준(9등급)을 등급 변환표로 5등급 환산한 값이에요. 원서 결정은 담임 상담을 거쳐 주세요.</>}</p>
         </div>
       </div>
-      <div className={`drawer ${more ? 'on' : ''}`} role="dialog" aria-label="전형 상세">
-        {more && (<>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span className="chip n">{more.type} · {more.track}</span><button className="icon-btn" aria-label="닫기" onClick={() => setMore(null)}><X /></button></div>
-          <h2 style={{ marginTop: 14 }}>{more.univ} {more.dept}</h2>
-          <dl className="dl">
-            <dt>계열</dt><dd>{more.major_l} · {more.major_m}</dd>
-            <dt>지역</dt><dd>{more.region}</dd>
-            <dt>모집 인원</dt><dd>{more.quota ?? '-'}</dd>
-            <dt>경쟁률 2026</dt><dd>{more.comp_rate ?? '-'}</dd>
-            {more.type === '정시' ? <>
-              <dt>모집군</dt><dd>{more.jungsi_group ? `${more.jungsi_group}군` : '-'}</dd>
-              <dt>70% 컷</dt><dd>{more.cut_pct70 != null ? `백분위 평균 ${Number(more.cut_pct70).toFixed(1)}` : '-'}{more.cut_pct50 != null ? ` (50% ${Number(more.cut_pct50).toFixed(1)})` : ''}</dd>
-              <dt>반영 비율</dt><dd>{more.ratio ?? '-'}</dd>
-              <dt>영어 반영</dt><dd>{more.eng_method ?? '-'}</dd>
-              <dt>정성평가</dt><dd>{more.qualitative ? '반영' : '미반영'}</dd>
-              <dt>내신 반영</dt><dd>{more.school_record ? '반영' : '미반영'}</dd>
-            </> : <><dt>수능 최저</dt><dd>{more.csat_min == null ? '모집요강 반영 전이에요' : more.csat_min === 'X' ? '없음' : more.csat_min}</dd></>}
-            {more.method && <><dt>전형 방법</dt><dd>{more.method}</dd></>}
-            {more.interview && <><dt>면접</dt><dd>{more.interview}</dd></>}
-            {more.rule_note && <><dt>참고</dt><dd>{more.rule_note}</dd></>}
-            {more.type !== '정시' && <><dt>배치등급</dt><dd>{more.cut70_5 != null ? `5등급 ${f2(Number(more.cut70_5))} (9등급 ${f2(Number(more.cut70_raw))})` : '-'}</dd></>}
-            {Object.entries(more.extra ?? {}).map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd>{String(v)}</dd></Fragment>)}
-          </dl>
-          <p className="sample" style={{ marginTop: 18 }}>입결 출처: {more.source}{more.rule_source ? ` / 전형 규칙: ${more.rule_year}학년도 ${more.rule_source}` : ''}</p>
-        </>)}
-      </div>
+      <ProgramDetail row={more} onClose={() => setMore(null)} />
     </div>
   );
 }

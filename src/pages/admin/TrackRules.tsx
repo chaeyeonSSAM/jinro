@@ -4,8 +4,8 @@ import { supabase } from '../../lib/supabase';
 import { Msg, useUi } from '../../lib/ui';
 
 type Rule = { id?: string; school_year: number; univ_name: string; track_name: string; dept_regex: string | null; csat_min: string;
-  method: string | null; interview: string | null; note: string | null; source: string | null; updated_at?: string };
-const empty = (): Rule => ({ school_year: 2027, univ_name: '', track_name: '', dept_regex: null, csat_min: 'X', method: null, interview: null, note: null, source: null });
+  method: string | null; interview: string | null; interview_type: string | null; note: string | null; source: string | null; updated_at?: string };
+const empty = (): Rule => ({ school_year: 2027, univ_name: '', track_name: '', dept_regex: null, csat_min: 'X', method: null, interview: null, interview_type: null, note: null, source: null });
 
 export default function TrackRules() {
   const [rules, setRules] = useState<Rule[]>([]);
@@ -68,12 +68,12 @@ export default function TrackRules() {
       </div>
       <div className="sbox" style={{ marginTop: 14 }}><Search size={20} /><input className="in" value={q} onChange={(e) => setQ(e.target.value)} placeholder="대학, 전형 검색" /></div>
       <div className="tbl scroll" style={{ marginTop: 12 }}><table className="stack">
-        <thead><tr><th>학년도</th><th>대학</th><th>전형</th><th>학과 조건</th><th>수능 최저</th><th>면접</th><th>출처</th><th></th></tr></thead>
+        <thead><tr><th>학년도</th><th>대학</th><th>전형</th><th>학과 조건</th><th>수능 최저</th><th>면접 유형</th><th>출처</th><th></th></tr></thead>
         <tbody>{shown.length ? shown.map((r) => (
           <tr key={r.id}>
             <td>{r.school_year}</td><td>{r.univ_name}</td><td>{r.track_name}</td><td>{r.dept_regex ?? <span className="mute">전체</span>}</td>
             <td>{r.csat_min === 'X' ? <span className="chip g">X</span> : <span className="chip csat">{r.csat_min}</span>}</td>
-            <td>{r.interview ?? '-'}</td><td className="small mute">{r.source ?? '-'}</td>
+            <td>{r.interview_type ?? r.interview ?? '-'}</td><td className="small mute">{r.source ?? '-'}</td>
             <td style={{ whiteSpace: 'nowrap' }}>
               <button className="icon-btn" aria-label="고치기" onClick={() => { setErr(''); setEdit({ ...r }); }}><Pencil size={18} /></button>
               <button className="icon-btn" aria-label="지우기" onClick={() => remove(r)}><Trash2 size={18} /></button></td>
@@ -93,7 +93,10 @@ export default function TrackRules() {
         {hits != null && <p className="hint">{hits === -1 ? '학과 조건 형식이 맞지 않아요.' : `지금 자료에서 ${hits}개 학과에 붙어요.`}</p>}
         <label className="f" htmlFor="rC">수능 최저</label><input className="in" id="rC" value={edit.csat_min} onChange={(e) => set('csat_min', e.target.value)} placeholder="없으면 X, 있으면 예) 3합 7 (탐1), 한국사 4" />
         <label className="f" htmlFor="rM">전형 방법</label><input className="in" id="rM" value={edit.method ?? ''} onChange={(e) => set('method', e.target.value)} placeholder="예) 교과 80 + 서류 20" />
-        <label className="f" htmlFor="rI">면접</label><input className="in" id="rI" value={edit.interview ?? ''} onChange={(e) => set('interview', e.target.value)} placeholder="예) 없음 / 2단계 면접 30%" />
+        <label className="f" htmlFor="rIT">면접 유형</label>
+        <input className="in" id="rIT" list="rITl" value={edit.interview_type ?? ''} onChange={(e) => set('interview_type', e.target.value)} placeholder="골라 쓰거나 직접 입력" />
+        <datalist id="rITl">{['없음', '제시문 기반 면접', '제출서류 기반 면접', '서류 확인 면접', 'MMI(다중미니면접)', '인성 면접', '전공 적성 면접', '교직 적성 면접', '실기·구술'].map((x) => <option key={x} value={x} />)}</datalist>
+        <label className="f" htmlFor="rI">면접 비중·방식</label><input className="in" id="rI" value={edit.interview ?? ''} onChange={(e) => set('interview', e.target.value)} placeholder="예) 없음 / 2단계 면접 30%" />
         <label className="f" htmlFor="rN">참고</label><textarea className="in" id="rN" rows={3} value={edit.note ?? ''} onChange={(e) => set('note', e.target.value)} placeholder="추천 인원, 지원 자격 등" />
         <label className="f" htmlFor="rS">출처</label><input className="in" id="rS" value={edit.source ?? ''} onChange={(e) => set('source', e.target.value)} placeholder="예) 2027 고려대 수시 모집요강 p.12" />
         {err && <Msg kind="no"><CircleAlert size={20} />{err}</Msg>}
