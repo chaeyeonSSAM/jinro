@@ -54,7 +54,7 @@ export default function Univ() {
     if (near) query = query.gte('cut70_5', +(my * 0.7).toFixed(2)).lte('cut70_5', +(my * 1.35).toFixed(2));
     if (csat === 'none') query = query.eq('csat_min', 'X');
     if (csat === 'has') query = query.neq('csat_min', 'X');
-    const safe = qq.replace(/[,()*%\\]/g, ' ').trim();
+    const safe = qq.replace(/[()]/g, '_').replace(/[,*%\\]/g, ' ').trim();
     if (safe) query = query.or(`univ.ilike.*${safe}*,dept.ilike.*${safe}*,track.ilike.*${safe}*`);
     query.then(({ data: d, error }) => { if (!alive) return; setBusy(false); if (error) setErr('대학 자료를 불러오지 못했어요.'); setData((d ?? []) as Row[]); });
     return () => { alive = false; };
