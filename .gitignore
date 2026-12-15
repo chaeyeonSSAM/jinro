@@ -10,3 +10,5 @@ data/
 *.xls
 *.pdf
 *.tsbuildinfo
+*.whl
+*.tar.gz
