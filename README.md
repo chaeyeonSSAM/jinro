@@ -30,9 +30,11 @@ supabase functions deploy signup login reset-password admin-users roster-import
 ### 3. 화면 실행·배포
 1. `.env.example`을 `.env`로 복사하고 Supabase의 Project URL과 anon key를 넣습니다.
 2. 로컬 실행: `npm install` 후 `npm run dev`
-3. GitHub Pages 배포: 저장소 Settings > Pages 에서 Source를 **GitHub Actions**로 바꾸고, Settings > Secrets and variables > Actions 에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`를 등록합니다. main에 올리면 자동 배포됩니다.
+3. GitHub Pages 배포: 저장소 Settings > Pages 에서 Source를 **Deploy from a branch가 아니라 GitHub Actions**로 바꾸고, Settings > Secrets and variables > Actions 에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`를 등록합니다. main에 올리면 자동 배포됩니다.
 
-> 비공개 저장소의 GitHub Pages는 GitHub 유료 플랜(Pro, 또는 교육용 GitHub Education 혜택)에서만 켤 수 있습니다. 무료 계정이라면 Vercel이나 Netlify에 이 저장소를 연결해도 같은 방식으로 배포됩니다.
+> 배포 주소: https://chaeyeonssam.github.io/jinro/
+>
+> 이 저장소는 **공개(Public)** 입니다. 코드는 누구나 볼 수 있으므로 학생 데이터, `.env`, Supabase service role 키는 절대 커밋하지 마세요. 화면에 들어가는 anon key는 공개되어도 되는 키이고, 데이터는 Supabase의 권한(RLS)이 지킵니다.
 
 ### 4. 첫 운영
 1. 관리자(김채연)로 가입·로그인합니다.
