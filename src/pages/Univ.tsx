@@ -50,7 +50,7 @@ export default function Univ() {
   const [more, setMore] = useState<Row | null>(null);
   const [cv, setCv] = useState('2.40');
   const [myS, setMyS] = useState(() => localStorage.getItem('gm.my5') ?? '2.00');
-  const [data, setData] = useState<Row[]>([]); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
+  const [data, setData] = useState<Row[]>([]); const [capped, setCapped] = useState(false); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
   const { me } = useAuth();
   const summary = useGradeSummary(me?.student_id);
   const [manual, setManual] = useState(false);
@@ -76,22 +76,35 @@ export default function Univ() {
   useEffect(() => {
     if (!regions.size || (jungsi ? !groups.size : !types.size)) { setData([]); return; }
     let alive = true; setBusy(true); setErr('');
-    let query = supabase.from('univ_rows').select(UNIV_COLS).in('region', [...regions]).limit(LIMIT);
-    if (leaf.size) query = query.in('major_m', [...leaf]);
-    if (jungsi) {
-      query = query.eq('type', '정시').in('jungsi_group', [...groups]).order('cut_pct70', { ascending: false, nullsFirst: false });
-      if (near && !isNaN(myPct)) query = query.gte('cut_pct70', +(myPct - 12).toFixed(1)).lte('cut_pct70', +(myPct + 8).toFixed(1));
-      if (qual !== 'all') query = query.eq('qualitative', qual === 'yes');
-      if (rec !== 'all') query = query.eq('school_record', rec === 'yes');
-    } else {
-      query = query.in('type', [...types]).order('cut70_5', { ascending: true, nullsFirst: false });
-      if (near) query = query.gte('cut70_5', +(my * 0.7).toFixed(2)).lte('cut70_5', +(my * 1.35).toFixed(2));
-      if (csat === 'none') query = query.eq('csat_min', 'X');
-      if (csat === 'has') query = query.neq('csat_min', 'X');
-    }
-    const safe = qq.replace(/[()]/g, '_').replace(/[,*%\\]/g, ' ').trim();
-    if (safe) query = query.or(`univ.ilike.*${safe}*,dept.ilike.*${safe}*,track.ilike.*${safe}*`);
-    query.then(({ data: d, error }) => { if (!alive) return; setBusy(false); if (error) setErr('대학 자료를 불러오지 못했어요.'); setData((d ?? []) as Row[]); });
+    // 조건이 넓어 1000건을 넘으면 내 점수 위아래로 반씩 가져와야 '내 등급 근처'가 잘리지 않음
+    const build = () => {
+      let query = supabase.from('univ_rows').select(UNIV_COLS).in('region', [...regions]);
+      if (leaf.size) query = query.in('major_m', [...leaf]);
+      if (jungsi) {
+        query = query.eq('type', '정시').in('jungsi_group', [...groups]);
+        if (near && !isNaN(myPct)) query = query.gte('cut_pct70', +(myPct - 12).toFixed(1)).lte('cut_pct70', +(myPct + 8).toFixed(1));
+        if (qual !== 'all') query = query.eq('qualitative', qual === 'yes');
+        if (rec !== 'all') query = query.eq('school_record', rec === 'yes');
+      } else {
+        query = query.in('type', [...types]);
+        if (near) query = query.gte('cut70_5', +(my * 0.7).toFixed(2)).lte('cut70_5', +(my * 1.35).toFixed(2));
+        if (csat === 'none') query = query.eq('csat_min', 'X');
+        if (csat === 'has') query = query.neq('csat_min', 'X');
+      }
+      const safe = qq.replace(/[()]/g, '_').replace(/[,*%\\]/g, ' ').trim();
+      if (safe) query = query.or(`univ.ilike.*${safe}*,dept.ilike.*${safe}*,track.ilike.*${safe}*`);
+      return query;
+    };
+    const col = jungsi ? 'cut_pct70' : 'cut70_5';
+    const center = jungsi ? (isNaN(myPct) ? null : +myPct.toFixed(1)) : my;
+    const reqs = center == null ? [build().order(col, { ascending: !jungsi, nullsFirst: false }).limit(LIMIT)]
+      : [build().gte(col, center).order(col, { ascending: true }).limit(LIMIT / 2), build().lt(col, center).order(col, { ascending: false }).limit(LIMIT / 2)];
+    Promise.all(reqs).then((res) => {
+      if (!alive) return; setBusy(false);
+      if (res.some((x) => x.error)) setErr('대학 자료를 불러오지 못했어요.');
+      setData(res.flatMap((x) => (x.data ?? []) as unknown as Row[]));
+      setCapped(res.some((x) => (x.data?.length ?? 0) >= (reqs.length > 1 ? LIMIT / 2 : LIMIT)));
+    });
     return () => { alive = false; };
   }, [regions, types, leaf, qq, near, my, csat, jungsi, groups, qual, rec, myPct]);
 
@@ -217,7 +230,7 @@ export default function Univ() {
             {recent.map((x) => <button key={x.at} onClick={() => applySnap(x.v)} title="이 조건으로 다시 보기"><b>{x.label}</b><span>{[x.sub, ago(x.at)].filter(Boolean).join(' · ')}</span></button>)}</div>}
           <div className="res-top" style={{ justifyContent: 'space-between' }}>
             <div className="legend">{JUDGE.map((j, i) => <button key={j.k} className={hide.has(i) ? '' : 'on'} onClick={() => setHide(toggleSet(hide, i))} title={`${j.k} 보기 전환`}><span className={`chip j-${i}`}>{j.k}</span></button>)}</div>
-            <span className="mute small">{busy ? <><LoaderCircle size={14} className="spin" /> 불러오는 중</> : `${rows.length.toLocaleString()}건${data.length >= LIMIT ? ` (상위 ${LIMIT}건까지 표시, 조건을 좁혀 보세요)` : ''}`}</span>
+            <span className="mute small">{busy ? <><LoaderCircle size={14} className="spin" /> 불러오는 중</> : `${rows.length.toLocaleString()}건${capped ? ' (내 점수에 가까운 곳부터 일부만 보여요. 계열이나 지역을 좁혀 보세요)' : ''}`}</span>
           </div>
           {err && <p className="mute">{err}</p>}
           <div className="tbl scroll"><table className="stack" id="res">

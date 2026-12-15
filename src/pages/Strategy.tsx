@@ -165,11 +165,15 @@ export default function Strategy() {
     if (!(my >= 1 && my <= 5)) { toast('내신 등급을 먼저 넣어 주세요'); return; }
     if (!types.size) { toast('전형을 하나 이상 골라 주세요'); return; }
     setBusy(true); remember();
-    let q = supabase.from('univ_rows').select(UNIV_COLS).in('type', [...types]).gte('cut70_5', +(my * 0.7).toFixed(2)).lte('cut70_5', +(my * 1.35).toFixed(2)).limit(1000);
-    if (major.size) q = q.in('major_m', [...major]);
-    if (AREA[area]) q = q.in('region', AREA[area]!);
-    const { data } = await q;
-    const rows = ((data ?? []) as unknown as Row[]).filter((r) => r.cut70_5 != null);
+    const build = () => {
+      let q = supabase.from('univ_rows').select(UNIV_COLS).in('type', [...types]).gte('cut70_5', +(my * 0.7).toFixed(2)).lte('cut70_5', +(my * 1.35).toFixed(2));
+      if (major.size) q = q.in('major_m', [...major]);
+      if (AREA[area]) q = q.in('region', AREA[area]!);
+      return q;
+    };
+    // 내 등급 위아래에서 반씩 (계열을 안 고르면 1000건이 넘을 수 있어서)
+    const res = await Promise.all([build().gte('cut70_5', my).order('cut70_5').limit(500), build().lt('cut70_5', my).order('cut70_5', { ascending: false }).limit(500)]);
+    const rows = res.flatMap((x) => (x.data ?? []) as unknown as Row[]).filter((r) => r.cut70_5 != null);
     const lv = await levels(rows); setBusy(false);
     const cands = rows.map((r) => ({ r, j: judge(my, Number(r.cut70_5)), ratio: (my - Number(r.cut70_5)) / Number(r.cut70_5), min: checkMin(r.csat_min, csat), shaky: shaky(r, lv) }))
       .filter((c) => !(interview === '피하고 싶음' && hasInterview(c.r) === true))
