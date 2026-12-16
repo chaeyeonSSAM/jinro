@@ -68,8 +68,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <div className="right">
             <span className="dev">Developed by <b>chaeyeon.K</b></span>
             {me ? (
-              <div className="who"><Link to="/account" className="who-link" title="내 정보 수정">{label(me)}</Link>
-                <Link className="icon-btn" to="/account" title="내 정보 수정" aria-label="내 정보 수정" style={{ width: 32, height: 32 }}><UserCog size={17} /></Link>
+              <div className="who"><Link to="/account" className="who-link" title="내 정보 수정"><UserCog size={15} style={{ verticalAlign: -2, marginRight: 4 }} />{label(me)}</Link>
                 <button className="icon-btn" title="로그아웃" aria-label="로그아웃" style={{ width: 32, height: 32 }}
                   onClick={async () => { await signOut(); toast('로그아웃했어요'); nav('/'); }}><LogOut size={17} /></button>
               </div>

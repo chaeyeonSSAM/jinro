@@ -26,7 +26,7 @@ function HrRow({ year, note, v, set }: { year: number; note: string; v: Hr; set:
       </div>
       {v.on && <div className="row">
         <div><select className="in" aria-label={`${year} 학년`} value={v.g} onChange={(e) => set({ ...v, g: +e.target.value })}>{[1, 2, 3].map((g) => <option key={g} value={g}>{g}학년</option>)}</select></div>
-        <div><select className="in" aria-label={`${year} 반`} value={v.c} onChange={(e) => set({ ...v, c: +e.target.value })}>{Array.from({ length: 15 }, (_, i) => <option key={i} value={i + 1}>{i + 1}반</option>)}</select></div>
+        <div><select className="in" aria-label={`${year} 반`} value={v.c} onChange={(e) => set({ ...v, c: +e.target.value })}>{Array.from({ length: Math.max(15, v.c) }, (_, i) => <option key={i} value={i + 1}>{i + 1}반</option>)}</select></div>
       </div>}
     </div>
   );
