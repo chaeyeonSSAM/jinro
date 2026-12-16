@@ -12,6 +12,7 @@ import Record from './pages/Record';
 import Strategy from './pages/Strategy';
 import Students from './pages/Students';
 import Admin from './pages/admin/Admin';
+import Account from './pages/Account';
 
 // GitHub Pages는 서버 라우팅이 없어서 HashRouter(#/univ) 사용
 export default function App() {
@@ -30,6 +31,7 @@ export default function App() {
               <Route path="/record" element={<Guard need="member"><Record /></Guard>} />
               <Route path="/strategy" element={<Guard need="member"><Strategy /></Guard>} />
               <Route path="/students" element={<Guard need="teacher"><Students /></Guard>} />
+              <Route path="/account" element={<Guard need="member"><Account /></Guard>} />
               <Route path="/admin/*" element={<Guard need="admin"><Admin /></Guard>} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

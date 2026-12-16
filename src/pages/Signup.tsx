@@ -4,11 +4,10 @@ import { Check, CircleAlert, Info, ScanSearch, UserCheck } from 'lucide-react';
 import { callFn } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 import { Msg, useUi } from '../lib/ui';
-import { QUESTIONS, PASSWORD_HINT, validPassword } from '../lib/questions';
+import { QUESTIONS, PASSWORD_HINT, validPassword, DEPTS } from '../lib/questions';
 import { KINDS, Kind } from './Login';
 
 // 2026 교무실 배치도(업무분장) 기준. 학년도마다 바뀌면 여기만 고치면 됨
-const DEPTS = ['교무기획부', '교과연구부', '교육과정부', '진학지도부(3학년부)', '생활상담부', '안전정보부', '1학년부', '2학년부', '교장·교감', '보건·상담', '행정실', '기타'];
 const STEP_NAMES = ['역할', '본인 확인', '비밀번호', '확인 질문'];
 const thisYear = () => { const d = new Date(); return d.getMonth() + 1 >= 3 ? d.getFullYear() : d.getFullYear() - 1; };
 

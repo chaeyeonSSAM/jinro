@@ -333,3 +333,4 @@ mark{background:#fff3b0;color:inherit;border-radius:3px}
   body.print-summary .no-print{display:none!important}
   body.print-summary .print-only{display:block}
 }
+.who-link{color:inherit;text-decoration:none}.who-link:hover{color:var(--navy)}

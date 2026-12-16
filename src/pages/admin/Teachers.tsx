@@ -31,11 +31,13 @@ export default function Teachers() {
   if (err) return <div className="msg no">{err}</div>;
   if (!list) return <div className="center"><div className="spin" /></div>;
   const by = (s: string[]) => list.filter((t) => s.includes(t.teacher_status));
-  const hr = (t: T) => [...t.teacher_homerooms].sort((a, b) => b.school_year - a.school_year)[0]?.homeroom;
+  const yr = (() => { const d = new Date(); return d.getMonth() + 1 >= 3 ? d.getFullYear() : d.getFullYear() - 1; })();
+  const hr = (t: T) => t.teacher_homerooms.find((h) => h.school_year === yr)?.homeroom;
+  const hrNext = (t: T) => t.teacher_homerooms.find((h) => h.school_year === yr + 1)?.homeroom;
   const row = (t: T) => (
     <div className="li" key={t.id}>
       <span className="av"><User size={20} /></span>
-      <div className="meta"><b>{t.display_name}</b><span className="mute small">{t.dept ?? '부서 미입력'} · {hr(t) ? `${hr(t)} 담임` : '비담임'}</span></div>
+      <div className="meta"><b>{t.display_name}</b><span className="mute small">{t.dept ?? '부서 미입력'} · {hr(t) ? `${hr(t)} 담임` : '비담임'}{hrNext(t) ? ` · ${yr + 1} ${hrNext(t)} 담임` : ''}</span></div>
       {t.is_root_admin ? <span className="chip r">최초 관리자</span> : t.is_admin ? <span className="chip r">관리자</span>
         : t.teacher_status === 'active' ? <span className="chip ok">교사 승인</span> : t.teacher_status === 'revoked' ? <span className="chip g">권한 해제</span> : <span className="chip w">승인 대기</span>}
       <div className="acts">

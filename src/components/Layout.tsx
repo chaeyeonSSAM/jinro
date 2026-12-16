@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Compass, Lock, LogIn, LogOut, ShieldCheck, UserCheck } from 'lucide-react';
+import { Compass, Lock, LogIn, LogOut, ShieldCheck, UserCheck, UserCog } from 'lucide-react';
 import { TABS, Tab } from '../lib/tabs';
 import { allowed, label, useAuth } from '../lib/auth';
 import { useUi } from '../lib/ui';
@@ -68,7 +68,8 @@ export function Layout({ children }: { children: ReactNode }) {
           <div className="right">
             <span className="dev">Developed by <b>chaeyeon.K</b></span>
             {me ? (
-              <div className="who"><span>{label(me)}</span>
+              <div className="who"><Link to="/account" className="who-link" title="내 정보 수정">{label(me)}</Link>
+                <Link className="icon-btn" to="/account" title="내 정보 수정" aria-label="내 정보 수정" style={{ width: 32, height: 32 }}><UserCog size={17} /></Link>
                 <button className="icon-btn" title="로그아웃" aria-label="로그아웃" style={{ width: 32, height: 32 }}
                   onClick={async () => { await signOut(); toast('로그아웃했어요'); nav('/'); }}><LogOut size={17} /></button>
               </div>

@@ -13,3 +13,6 @@ export const QUESTIONS = [
 ];
 export const PASSWORD_HINT = '8자 이상, 영문과 숫자를 함께 넣어 주세요.';
 export const validPassword = (pw: string) => pw.length >= 8 && /[a-z]/i.test(pw) && /\d/.test(pw);
+
+/** 교사 부서(2026 교무실 배치 기준). 진학지도부가 3학년부 */
+export const DEPTS = ['교무기획부', '교과연구부', '교육과정부', '진학지도부(3학년부)', '생활상담부', '안전정보부', '1학년부', '2학년부', '교장·교감', '보건·상담', '행정실', '기타'];
