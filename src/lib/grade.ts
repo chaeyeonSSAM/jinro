@@ -52,9 +52,12 @@ export function judge(my: number, cut: number): number {
  * 정시 판정: 내 국수탐 백분위 평균 - 70%컷 백분위 평균 (d, 백분위 점).
  * 경계는 임시 가정값이에요. 정시 입결 자료가 들어오면 실제 결과로 다시 맞춰요.
  */
-export const JUDGE_PCT = [-6, -2.5, 0, 2.5, 6]; // d 가 이보다 작으면 각각 과도상향, 상향, 소신, 적정, 하향, 그 외 과도하향
+// 정시 판정: 차이(d = 내 백분위 평균 - 기준)를 기준 높이에 따른 폭(gap)으로 나눔. 상위권일수록 1점 차이가 크다고 봄
+// gap = (100 - 기준)/2 + 1  예) 기준 97 → 2.5, 기준 80 → 11
+// d/gap 이 이보다 작으면 각각 과도상향, 상향, 소신, 적정, 하향, 그 외 과도하향 (가정값, 광문고 정시 결과가 오면 보정)
+export const JUDGE_PCT = [-1.2, -0.5, 0, 0.5, 1.2];
 export function judgePct(myPct: number, cutPct: number): number {
-  const d = myPct - cutPct;
+  const d = (myPct - cutPct) / ((100 - cutPct) / 2 + 1);
   for (let i = 0; i < JUDGE_PCT.length; i++) if (d < JUDGE_PCT[i]) return i;
   return JUDGE_PCT.length;
 }

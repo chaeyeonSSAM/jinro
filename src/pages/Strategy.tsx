@@ -351,7 +351,7 @@ export default function Strategy() {
             <h3>정시 추천 조합</h3>
             {jresult.total === 0 ? <div className="gate" style={{ marginTop: 12 }}><span className="big"><ClipboardList /></span><div><b>정시 입결 자료가 아직 들어오지 않았어요</b><p className="mute small" style={{ marginTop: 4 }}>정시 배치표나 대학별 정시 입결이 들어오면 군별 추천이 바로 채워져요.</p></div></div> : <>
               <div className="tbl scroll" style={{ marginTop: 12 }}><table className="stack">
-                <thead><tr><th>군</th><th>카드</th><th>대학 / 학과</th><th className="n">70% 컷</th><th className="n">내 차이</th><th>반영 비율</th><th>정성 · 내신</th><th className="act"></th></tr></thead>
+                <thead><tr><th>군</th><th>카드</th><th>대학 / 학과</th><th className="n">기준 백분위</th><th className="n">내 차이</th><th>반영 비율</th><th>정성 · 내신</th><th className="act"></th></tr></thead>
                 <tbody>{['가', '나', '다'].map((g) => { const p = jresult.picks[g]; return p ? <tr key={g}>
                   <td><b>{g}군</b></td><td><span className={`chip ${J_CHIP[p.kind]}`}>{p.kind}</span></td>
                   <td><b>{p.r.univ}</b><span className="orig">{p.r.dept}</span></td>
@@ -363,10 +363,10 @@ export default function Strategy() {
               </table></div>
               {['가', '나', '다'].filter((g) => jresult.alts[g].length > 1).map((g) => (
                 <details key={g} style={{ marginTop: 12 }}><summary>{g}군 다른 후보 {jresult.alts[g].length - 1}개</summary>
-                  <ul className="alt-list">{jresult.alts[g].slice(0, 30).filter((a) => a !== jresult.picks[g]).map((a) => <li key={a.r.id}><button className="linkish" onClick={() => setMore(a.r)}><b>{a.r.univ}</b> {a.r.dept}</button> <span className="mute small">70% 컷 {Number(a.r.cut_pct70).toFixed(1)} · 내 차이 {a.d >= 0 ? '+' : ''}{a.d.toFixed(1)}</span></li>)}</ul>
+                  <ul className="alt-list">{jresult.alts[g].slice(0, 30).filter((a) => a !== jresult.picks[g]).map((a) => <li key={a.r.id}><button className="linkish" onClick={() => setMore(a.r)}><b>{a.r.univ}</b> {a.r.dept}</button> <span className="mute small">기준 {Number(a.r.cut_pct70).toFixed(1)} · 내 차이 {a.d >= 0 ? '+' : ''}{a.d.toFixed(1)}</span></li>)}</ul>
                 </details>))}
             </>}
-            <p className="sample" style={{ marginTop: 12 }}>정시 판정은 국수탐 백분위 평균과 70% 컷의 차이로 봐요. 대학마다 반영 비율과 영어 반영 방식이 달라서 실제 환산점수와 차이가 날 수 있어요.</p>
+            <p className="sample" style={{ marginTop: 12 }}>정시 판정은 국수탐 백분위 평균과 정시 배치표 기준 백분위의 차이로 봐요. 대학마다 반영 비율과 영어 반영 방식이 달라서 실제 환산점수와 차이가 날 수 있어요.</p>
           </div>
         )}
       </>)}

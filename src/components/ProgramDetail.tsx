@@ -36,7 +36,7 @@ export default function ProgramDetail({ row, onClose }: { row: UnivRow | null; o
           <div className="kpi"><span>모집 인원 (올해)</span><b>{r.quota ?? '-'}</b><em>명</em></div>
           <div className="kpi"><span>경쟁률 (작년)</span><b>{r.comp_rate != null ? Number(r.comp_rate).toFixed(2) : '-'}</b><em>{r.extra?.['경쟁률2025'] ? `재작년 ${r.extra['경쟁률2025']}` : ' '}</em></div>
           {jungsi
-            ? <div className="kpi"><span>70% 컷 백분위</span><b>{r.cut_pct70 != null ? Number(r.cut_pct70).toFixed(1) : '-'}</b><em>{r.cut_pct50 != null ? `50% ${Number(r.cut_pct50).toFixed(1)}` : ' '}</em></div>
+            ? <div className="kpi"><span>배치 기준 백분위</span><b>{r.cut_pct70 != null ? Number(r.cut_pct70).toFixed(1) : '-'}</b><em>{r.cut_pct50 != null ? `50% ${Number(r.cut_pct50).toFixed(1)}` : ' '}</em></div>
             : <div className="kpi"><span>배치등급 (5등급)</span><b>{r.cut70_5 != null ? f2(Number(r.cut70_5)) : '-'}</b><em>{r.cut70_raw != null ? `9등급 ${f2(Number(r.cut70_raw))}` : ' '}</em></div>}
         </div>
 

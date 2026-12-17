@@ -137,7 +137,7 @@ export default function Univ() {
   return (
     <div className="wrap">
       <div className="page-h">
-        <div><h1 style={{ fontSize: 32 }}>대학·학과 찾기</h1><p className="mute" style={{ marginTop: 6 }}>{jungsi ? '정시는 모의고사 국어·수학·탐구 백분위 평균으로 대학별 70% 컷과 비교해요.' : '9등급 입결은 5등급으로 환산해서 보여 드려요. 빨간 열에는 광문고 선배들의 실제 합격 등급이 채워질 예정이에요.'}</p></div>
+        <div><h1 style={{ fontSize: 32 }}>대학·학과 찾기</h1><p className="mute" style={{ marginTop: 6 }}>{jungsi ? '정시는 모의고사 국어·수학·탐구 백분위 평균으로 대학별 배치 기준 백분위와 비교해요.' : '9등급 입결은 5등급으로 환산해서 보여 드려요. 빨간 열에는 광문고 선배들의 실제 합격 등급이 채워질 예정이에요.'}</p></div>
         <div className="seg mode-seg" role="tablist" aria-label="수시 정시 전환">{(['수시', '정시'] as const).map((m) => <button key={m} role="tab" aria-selected={mode === m} className={mode === m ? 'on' : ''} onClick={() => setMode(m)}>{m}</button>)}</div>
       </div>
       {jungsi && jTotal === 0 && <div className="gate" style={{ marginBottom: 16 }}><span className="big"><ClipboardList /></span><div><b>정시 입결 자료가 아직 들어오지 않았어요</b><p className="mute small" style={{ marginTop: 4 }}>화면과 검색 조건은 준비돼 있어요. 정시 배치표나 입결 자료가 들어오면 바로 대학이 보여요.</p></div></div>}
@@ -200,7 +200,7 @@ export default function Univ() {
             <div className="seg">{([['all', '전체'], ['yes', '반영'], ['no', '미반영']] as [Tri, string][]).map(([k, t]) => <button key={k} className={rec === k ? 'on' : ''} onClick={() => setRec(k)}>{t}</button>)}</div>
             <label className="f" style={{ marginTop: 14 }}>보기 범위</label>
             <div className="seg"><button className={near ? 'on' : ''} onClick={() => setNear(true)}>내 백분위 근처</button><button className={!near ? 'on' : ''} onClick={() => setNear(false)}>전체</button></div>
-            <p className="hint">근처는 70% 컷 백분위가 내 평균보다 12점 낮은 곳부터 8점 높은 곳까지예요. 정시 판정 경계는 임시값이라 입결 자료가 들어오면 다시 맞춰요.</p>
+            <p className="hint">근처는 기준 백분위가 내 평균보다 12점 낮은 곳부터 8점 높은 곳까지예요. 판정 폭은 상위권일수록 좁게(기준이 높을수록 1점 차이가 크게) 잡아요.</p>
           </div>) : (
           <div className="card"><h3><SlidersHorizontal size={20} />전형·조건</h3>
             <div className="pills">{['교과', '종합', '특수'].map((t) => <button key={t} className={`pill ${types.has(t) ? 'on' : ''}`} onClick={() => setTypes(toggleSet(types, t))}>{t}</button>)}</div>
@@ -235,7 +235,7 @@ export default function Univ() {
           {err && <p className="mute">{err}</p>}
           <div className="tbl scroll"><table className="stack" id="res">
             {jungsi ? <>
-            <thead><tr><th>판정</th><th>대학 / 학과</th><th>군 · 전형</th><th>지역</th><th className="n">모집</th><th className="n">경쟁률</th><th className="n">70% 컷<br />백분위</th><th>반영 비율</th><th>정성 · 내신</th><th className="act"></th></tr></thead>
+            <thead><tr><th>판정</th><th>대학 / 학과</th><th>군 · 전형</th><th>지역</th><th className="n">모집</th><th className="n">경쟁률</th><th className="n">기준<br />백분위</th><th>반영 비율</th><th>정성 · 내신</th><th className="act"></th></tr></thead>
             <tbody>{rows.length ? rows.map(({ p, j }) => (
               <tr key={p.id}>
                 <td>{j != null ? <span className={`chip j-${j}`}>{JUDGE[j].k}</span> : <span className="chip g">참고</span>}</td>
@@ -262,7 +262,7 @@ export default function Univ() {
               </tr>)) : <tr><td colSpan={10} style={{ textAlign: 'center', padding: 40 }} className="mute">{busy ? '불러오는 중이에요.' : '조건에 맞는 대학이 없어요. 지역이나 계열을 넓혀 보세요.'}</td></tr>}</tbody>
             </>}
           </table></div>
-          <p className="sample" style={{ marginTop: 10 }}>{jungsi ? '정시 컷은 국어·수학·탐구 백분위 평균 기준이에요. 대학마다 반영 비율과 영어 반영 방식이 달라서 실제 환산점수와 차이가 날 수 있어요. 원서 결정은 담임 상담을 거쳐 주세요.' : <>배치등급은 교사용 대입 프로그램의 2027학년도 배치 기준(9등급)을 등급 변환표로 5등급 환산한 값이에요. 원서 결정은 담임 상담을 거쳐 주세요.</>}</p>
+          <p className="sample" style={{ marginTop: 10 }}>{jungsi ? '정시 기준은 2026학년도 정시 배치표의 국어·수학·탐구 백분위 합을 3으로 나눈 값이에요. 실제 합격선이 아니라 지원 가능 기준점이에요. 대학마다 반영 비율과 영어 반영 방식이 달라서 실제 환산점수와 차이가 날 수 있어요. 원서 결정은 담임 상담을 거쳐 주세요.' : <>배치등급은 교사용 대입 프로그램의 2027학년도 배치 기준(9등급)을 등급 변환표로 5등급 환산한 값이에요. 원서 결정은 담임 상담을 거쳐 주세요.</>}</p>
         </div>
       </div>
       <ProgramDetail row={more} onClose={() => setMore(null)} />
